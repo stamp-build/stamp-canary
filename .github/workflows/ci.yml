@@ -2,13 +2,15 @@
 name: ci
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: ["**"]
+    branches: ["**", "!qa/draft-*"]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   check:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft || startsWith(github.head_ref, 'stamp-mq/')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
