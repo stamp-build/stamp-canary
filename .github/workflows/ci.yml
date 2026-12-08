@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: test -f README.md && echo ok
+      - name: qa guard (queue candidates only) fails when qa-c540-mqfail-c.txt exists
+        if: startsWith(github.head_ref, 'stamp-mq/') || startsWith(github.ref_name, 'stamp-mq/')
+        run: test ! -f qa-c540-mqfail-c.txt
   other:
     # QA: slock-like case - runs on every pull_request run of qa/pathskip-* while the required check is skipped (like a path filter).
     # Also runs on Stamp queue candidates (stamp-mq/*): the queue needs every ci.yml job to succeed there.
