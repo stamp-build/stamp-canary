@@ -19,7 +19,8 @@ jobs:
       - run: test -f README.md && echo ok
   other:
     # QA: slock-like case - runs on every pull_request run of qa/pathskip-* while the required check is skipped (like a path filter).
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa/pathskip-')
+    # Also runs on Stamp queue candidates (stamp-mq/*): the queue needs every ci.yml job to succeed there.
+    if: startsWith(github.head_ref, 'qa/pathskip-') || startsWith(github.head_ref, 'stamp-mq/') || startsWith(github.ref_name, 'stamp-mq/')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
