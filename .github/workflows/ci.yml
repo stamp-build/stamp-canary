@@ -24,3 +24,6 @@ jobs:
     timeout-minutes: 3
     steps:
       - run: echo other job ran
+      - uses: actions/checkout@v4
+      - name: qa guard fails when qa-c540-mqfail-b.txt exists
+        run: test ! -f qa-c540-mqfail-b.txt
