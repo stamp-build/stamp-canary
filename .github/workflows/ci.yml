@@ -3,16 +3,24 @@ name: ci
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["hold/**"]
   push:
-    branches: ["**", "!qa/draft-*", "!qa/skip-*"]
+    branches: ["**", "!qa/draft-*", "!qa/skip-*", "!qa/hold-*", "!qa/pathskip-*"]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   check:
-    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft || startsWith(github.head_ref, 'stamp-mq/')) && !startsWith(github.head_ref, 'qa/skip-')
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft || startsWith(github.head_ref, 'stamp-mq/')) && !startsWith(github.head_ref, 'qa/skip-') && !startsWith(github.head_ref, 'qa/pathskip-')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
       - run: test -f README.md && echo ok
+  other:
+    # QA: slock-like case - runs on every pull_request run of qa/pathskip-* while the required check is skipped (like a path filter).
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'qa/pathskip-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: echo other job ran
