@@ -1,0 +1,17 @@
+# QA: a workflow that only starts when a PR is marked ready, for PRs that touch hold/**.
+# Its job is named `check` (the required check on main) and is skipped on qa/hold-* branches,
+# so the head has no run of this workflow before ready and only a skip after it.
+name: hold
+on:
+  pull_request:
+    types: [ready_for_review]
+    paths: ["hold/**"]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: ${{ !startsWith(github.head_ref, 'qa/hold-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: echo hold check ran
