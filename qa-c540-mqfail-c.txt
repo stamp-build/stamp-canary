@@ -1,0 +1,1 @@
+.540 #3968 case c 2026-12-08T05:42:14Z: makes job check fail on the queue candidate only
