@@ -24,3 +24,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - run: echo other job ran
+      - name: qa-c540 fails on the queue candidate on purpose
+        run: |
+          echo "QA .540 (#3968) - this step fails only on stamp-mq/* candidates on purpose"
+          exit 1
