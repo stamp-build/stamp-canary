@@ -12,10 +12,13 @@ jobs:
   check:
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft || startsWith(github.head_ref, 'stamp-mq/')) && !startsWith(github.head_ref, 'qa/skip-') && !startsWith(github.head_ref, 'qa/pathskip-')
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: test -f README.md && echo ok
+      - name: qa slow check (push run of stamp-mq/* only) so the queue must wait for a second required `check`
+        if: github.event_name == 'push' && startsWith(github.ref_name, 'stamp-mq/')
+        run: sleep 120
       - name: qa guard (queue candidates only) fails when qa-c540-mqfail-c.txt exists
         if: startsWith(github.head_ref, 'stamp-mq/') || startsWith(github.ref_name, 'stamp-mq/')
         run: test ! -f qa-c540-mqfail-c.txt
